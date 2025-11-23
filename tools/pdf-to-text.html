@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF to Text - Extract Text from PDF | PDF Tools Pro</title>
+    <link rel="stylesheet" href="../assets/css/main.css">
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📋</text></svg>">
+</head>
+
+<body>
+    <div style="max-width: 900px; margin: 0 auto; padding: var(--spacing-8) var(--spacing-6);">
+        <div style="text-align: center; margin-bottom: var(--spacing-8);">
+            <h1 style="font-size: var(--font-size-4xl);">📋 <span class="ltr">PDF to Text</span><span class="rtl"
+                    style="display: none;">PDF إلى نص</span></h1>
+            <p style="font-size: var(--font-size-lg); color: var(--color-text-secondary);" class="ltr">
+                Extract plain text from PDF documents with support for multiple languages including Arabic.
+            </p>
+            <p style="font-size: var(--font-size-lg); color: var(--color-text-secondary); display: none;" class="rtl">
+                استخراج نص عادي من مستندات PDF مع دعم لغات متعددة بما في ذلك العربية.
+            </p>
+        </div>
+
+        <div class="glass-card text-center">
+            <div id="fileUploadZone"></div>
+        </div>
+
+        <div id="optionsSection" class="hidden" style="margin-top: var(--spacing-8);">
+            <div class="glass-card">
+                <h3 class="ltr">Text Extraction Options</h3>
+                <h3 class="rtl" style="display: none;">خيارات استخراج النص</h3>
+
+                <div style="margin: var(--spacing-6) 0;">
+                    <label style="display: flex; align-items: center; gap: var(--spacing-2); cursor: pointer;">
+                        <input type="checkbox" id="preserveFormatting" checked>
+                        <span class="ltr">Preserve formatting and line breaks</span>
+                        <span class="rtl" style="display: none;">الحفاظ على التنسيق وفواصل الأسطر</span>
+                    </label>
+
+                    <label
+                        style="display: flex; align-items: center; gap: var(--spacing-2); cursor: pointer; margin-top: var(--spacing-3);">
+                        <input type="checkbox" id="includePageNumbers" checked>
+                        <span class="ltr">Include page numbers</span>
+                        <span class="rtl" style="display: none;">تضمين أرقام الصفحات</span>
+                    </label>
+                </div>
+
+                <button class="btn btn-primary btn-large" onclick="extractText()" id="extractBtn">
+                    <span class="ltr">📋 Extract Text</span>
+                    <span class="rtl" style="display: none;">📋 استخراج النص</span>
+                </button>
+            </div>
+
+            <div id="progressSection" class="hidden" style="margin-top: var(--spacing-6);"></div>
+        </div>
+
+        <div id="resultSection" class="hidden" style="margin-top: var(--spacing-8);">
+            <div class="glass-card">
+                <div
+                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-4); flex-wrap: wrap; gap: var(--spacing-3);">
+                    <h3 class="ltr">Extracted Text</h3>
+                    <h3 class="rtl" style="display: none;">النص المستخرج</h3>
+                    <div style="display: flex; gap: var(--spacing-2);">
+                        <button class="btn btn-small btn-secondary" onclick="copyText()">
+                            📋 <span class="ltr">Copy</span><span class="rtl" style="display: none;">نسخ</span>
+                        </button>
+                        <button class="btn btn-small btn-primary" onclick="downloadText()">
+                            📥 <span class="ltr">Download TXT</span><span class="rtl" style="display: none;">تحميل
+                                TXT</span>
+                        </button>
+                    </div>
+                </div>
+
+                <textarea id="textOutput" class="textarea" readonly
+                    style="min-height: 450px; font-family: 'Cairo', monospace; direction: auto;"></textarea>
+
+                <div
+                    style="margin-top: var(--spacing-4); padding: var(--spacing-3); background: var(--color-bg-tertiary); border-radius: var(--radius-lg); display: flex; justify-content: space-around; flex-wrap: wrap; gap: var(--spacing-4);">
+                    <p style="margin: 0; color: var(--color-text-secondary);">
+                        <strong class="ltr">Characters:</strong>
+                        <strong class="rtl" style="display: none;">الأحرف:</strong>
+                        <span id="charCount">0</span>
+                    </p>
+                    <p style="margin: 0; color: var(--color-text-secondary);">
+                        <strong class="ltr">Words:</strong>
+                        <strong class="rtl" style="display: none;">الكلمات:</strong>
+                        <span id="wordCount">0</span>
+                    </p>
+                    <p style="margin: 0; color: var(--color-text-secondary);">
+                        <strong class="ltr">Lines:</strong>
+                        <strong class="rtl" style="display: none;">الأسطر:</strong>
+                        <span id="lineCount">0</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../assets/js/components.js"></script>
+    <script src="../assets/js/pdf-utils.js"></script>
+    <script src="../assets/js/translations.js"></script>
+    <script>
+        let pdfFile = null;
+        let extractedText = '';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const uploadZone = Components.createFileUpload({
+                accept: '.pdf',
+                multiple: false,
+                title: getCurrentLanguage() === 'ar' ? 'اسحب ملف PDF هنا أو انقر للرفع' : 'Drop PDF file here or click to upload',
+                subtitle: getCurrentLanguage() === 'ar' ? 'الصيغ المدعومة: PDF' : 'Supported format: PDF',
+                icon: '📋',
+                onFilesSelected: async (files) => {
+                    pdfFile = files[0];
+                    document.getElementById('optionsSection').classList.remove('hidden');
+                    Components.showToast(
+                        getCurrentLanguage() === 'ar' ? 'تم تحميل ملف PDF!' : 'PDF loaded!',
+                        'success'
+                    );
+                }
+            });
+            document.getElementById('fileUploadZone').appendChild(uploadZone);
+        });
+
+        async function extractText() {
+            if (!pdfFile) return;
+
+            const btn = document.getElementById('extractBtn');
+            const isArabic = getCurrentLanguage() === 'ar';
+
+            btn.disabled = true;
+            btn.innerHTML = isArabic ? '<div class="spinner spinner-small"></div> جاري الاستخراج...' : '<div class="spinner spinner-small"></div> Extracting...';
+
+            const progressSection = document.getElementById('progressSection');
+            progressSection.classList.remove('hidden');
+            const progressBar = Components.createProgressBar(0);
+            progressSection.innerHTML = `<p style="text-align: center;">${isArabic ? 'استخراج النص من الصفحات...' : 'Extracting text from pages...'}</p>`;
+            progressSection.appendChild(progressBar);
+
+            try {
+                const preserveFormatting = document.getElementById('preserveFormatting').checked;
+                const includePageNumbers = document.getElementById('includePageNumbers').checked;
+
+                // Load PDF
+                const pdf = await PDFUtils.loadPDFWithPDFJS(pdfFile);
+                const textParts = [];
+
+                for (let i = 1; i <= pdf.numPages; i++) {
+                    const page = await pdf.getPage(i);
+                    const textContent = await page.getTextContent();
+
+                    // Extract text with formatting
+                    let pageText = '';
+
+                    if (preserveFormatting) {
+                        let lastY = -1;
+                        textContent.items.forEach(item => {
+                            // Add line break if Y position changed significantly
+                            if (lastY !== -1 && Math.abs(item.transform[5] - lastY) > 5) {
+                                pageText += '\n';
+                            }
+                            pageText += item.str;
+                            lastY = item.transform[5];
+                        });
+                    } else {
+                        pageText = textContent.items.map(item => item.str).join(' ');
+                    }
+
+                    if (includePageNumbers) {
+                        textParts.push(`${isArabic ? '=== صفحة' : '=== Page'} ${i} ${isArabic ? 'من' : 'of'} ${pdf.numPages} ===\n${pageText}\n`);
+                    } else {
+                        textParts.push(pageText + '\n\n');
+                    }
+
+                    // Update progress
+                    Components.updateProgress(progressBar, (i / pdf.numPages) * 100);
+                    progressSection.firstChild.textContent = `${isArabic ? 'معالجة صفحة' : 'Processing page'} ${i}/${pdf.numPages}...`;
+                }
+
+                extractedText = textParts.join('\n');
+
+                // Display results
+                document.getElementById('textOutput').value = extractedText;
+                document.getElementById('charCount').textContent = extractedText.length.toLocaleString();
+                document.getElementById('wordCount').textContent = extractedText.split(/\s+/).filter(w => w).length.toLocaleString();
+                document.getElementById('lineCount').textContent = extractedText.split('\n').length.toLocaleString();
+
+                document.getElementById('resultSection').classList.remove('hidden');
+                progressSection.innerHTML = `<p style="text-align: center; color: var(--color-accent-success);">✅ ${isArabic ? 'تم استخراج النص بنجاح!' : 'Text extracted successfully!'}</p>`;
+
+                Components.showToast(
+                    isArabic ? 'تم استخراج النص بنجاح!' : 'Text extracted successfully!',
+                    'success'
+                );
+
+            } catch (error) {
+                console.error('Extraction error:', error);
+                Components.showToast(
+                    `${isArabic ? 'فشل استخراج النص:' : 'Text extraction failed:'} ${error.message}`,
+                    'error'
+                );
+                progressSection.innerHTML = `<p style="text-align: center; color: var(--color-accent-error);">❌ ${isArabic ? 'حدث خطأ أثناء الاستخراج' : 'Extraction error occurred'}</p>`;
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = isArabic ? '📋 استخراج النص' : '📋 Extract Text';
+            }
+        }
+
+        function copyText() {
+            navigator.clipboard.writeText(extractedText);
+            const isArabic = getCurrentLanguage() === 'ar';
+            Components.showToast(
+                isArabic ? 'تم نسخ النص إلى الحافظة!' : 'Text copied to clipboard!',
+                'success'
+            );
+        }
+
+        function downloadText() {
+            const blob = new Blob([extractedText], { type: 'text/plain;charset=utf-8' });
+            const originalName = pdfFile.name.replace('.pdf', '');
+            Components.downloadFile(blob, `${originalName}-text.txt`);
+        }
+    </script>
+</body>
+
+</html>

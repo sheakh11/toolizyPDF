@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF Metadata Editor | PDF Tools Pro</title>
+    <link rel="stylesheet" href="../assets/css/main.css">
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏷️</text></svg>">
+</head>
+
+<body>
+    <div style="max-width: 800px; margin: 0 auto; padding: var(--spacing-8) var(--spacing-6);">
+        <div style="text-align: center; margin-bottom: var(--spacing-8);">
+            <h1 style="font-size: var(--font-size-4xl);">🏷️ PDF Metadata</h1>
+            <p style="font-size: var(--font-size-lg); color: var(--color-text-secondary);">
+                View and edit PDF document properties including title, author, subject, and keywords.
+            </p>
+        </div>
+
+        <div class="glass-card text-center">
+            <div id="fileUploadZone"></div>
+        </div>
+
+        <div id="metadataSection" class="hidden" style="margin-top: var(--spacing-8);">
+            <div class="glass-card">
+                <h3 style="margin-bottom: var(--spacing-6);">Document Properties</h3>
+
+                <div style="display: grid; gap: var(--spacing-4);">
+                    <div>
+                        <label style="display: block; margin-bottom: var(--spacing-2); font-weight: 600;">Title</label>
+                        <input type="text" class="input" id="titleField" placeholder="Document title">
+                    </div>
+
+                    <div>
+                        <label style="display: block; margin-bottom: var(--spacing-2); font-weight: 600;">Author</label>
+                        <input type="text" class="input" id="authorField" placeholder="Author name">
+                    </div>
+
+                    <div>
+                        <label
+                            style="display: block; margin-bottom: var(--spacing-2); font-weight: 600;">Subject</label>
+                        <input type="text" class="input" id="subjectField" placeholder="Document subject">
+                    </div>
+
+                    <div>
+                        <label
+                            style="display: block; margin-bottom: var(--spacing-2); font-weight: 600;">Keywords</label>
+                        <input type="text" class="input" id="keywordsField" placeholder="Comma-separated keywords">
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-4);">
+                        <div>
+                            <label
+                                style="display: block; margin-bottom: var(--spacing-2); font-weight: 600;">Creator</label>
+                            <input type="text" class="input" id="creatorField" placeholder="PDF creator">
+                        </div>
+
+                        <div>
+                            <label
+                                style="display: block; margin-bottom: var(--spacing-2); font-weight: 600;">Producer</label>
+                            <input type="text" class="input" id="producerField" placeholder="PDF producer">
+                        </div>
+                    </div>
+
+                    <div
+                        style="background: var(--color-bg-tertiary); border-radius: var(--radius-lg); padding: var(--spacing-4);">
+                        <p style="margin: 0; color: var(--color-text-tertiary); font-size: var(--font-size-sm);">
+                            📄 Pages: <strong id="pageCount">0</strong>
+                        </p>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: var(--spacing-8);">
+                    <button class="btn btn-primary btn-large" onclick="saveMetadata()">
+                        💾 Save PDF with Updated Metadata
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../assets/js/components.js"></script>
+    <script src="../assets/js/pdf-utils.js"></script>
+    <script>
+        let pdfFile = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const uploadZone = Components.createFileUpload({
+                accept: '.pdf',
+                multiple: false,
+                title: 'Drop PDF file here',
+                subtitle: 'View and edit metadata',
+                icon: '🏷️',
+                onFilesSelected: async (files) => await loadMetadata(files[0])
+            });
+            document.getElementById('fileUploadZone').appendChild(uploadZone);
+        });
+
+        async function loadMetadata(file) {
+            pdfFile = file;
+            Components.showToast('Loading metadata...', 'info');
+
+            try {
+                const metadata = await PDFUtils.getMetadata(file);
+
+                document.getElementById('titleField').value = metadata.title || '';
+                document.getElementById('authorField').value = metadata.author || '';
+                document.getElementById('subjectField').value = metadata.subject || '';
+                document.getElementById('keywordsField').value = metadata.keywords || '';
+                document.getElementById('creatorField').value = metadata.creator || '';
+                document.getElementById('producerField').value = metadata.producer || '';
+                document.getElementById('pageCount').textContent = metadata.pageCount || 0;
+
+                document.getElementById('metadataSection').classList.remove('hidden');
+                Components.showToast('Metadata loaded!', 'success');
+            } catch (error) {
+                console.error('Error:', error);
+                Components.showToast('Failed to load metadata: ' + error.message, 'error');
+            }
+        }
+
+        async function saveMetadata() {
+            if (!pdfFile) return;
+
+            Components.showToast('Saving metadata...', 'info');
+
+            try {
+                const metadata = {
+                    title: document.getElementById('titleField').value,
+                    author: document.getElementById('authorField').value,
+                    subject: document.getElementById('subjectField').value,
+                    keywords: document.getElementById('keywordsField').value,
+                    creator: document.getElementById('creatorField').value,
+                    producer: document.getElementById('producerField').value
+                };
+
+                const pdfBytes = await PDFUtils.setMetadata(pdfFile, metadata);
+                const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+                Components.downloadFile(blob, 'document-with-metadata.pdf');
+
+                Components.showToast('Metadata saved successfully!', 'success');
+            } catch (error) {
+                console.error('Error:', error);
+                Components.showToast('Failed to save metadata: ' + error.message, 'error');
+            }
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF to JPG - Convert PDF to Images | PDF Tools Pro</title>
+    <meta name="description"
+        content="Convert PDF pages to JPG images. Export all pages or specific pages as high-quality JPG files.">
+
+    <link rel="stylesheet" href="../assets/css/main.css">
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖼️</text></svg>">
+</head>
+
+<body>
+    <div style="max-width: 900px; margin: 0 auto; padding: var(--spacing-8) var(--spacing-6);">
+        <div style="text-align: center; margin-bottom: var(--spacing-8);">
+            <h1 style="font-size: var(--font-size-4xl); margin-bottom: var(--spacing-3);">🖼️ PDF to JPG</h1>
+            <p style="font-size: var(--font-size-lg); color: var(--color-text-secondary);">
+                Convert PDF pages to high-quality JPG images. Download individually or as a ZIP archive.
+            </p>
+        </div>
+
+        <div class="glass-card text-center">
+            <div id="fileUploadZone"></div>
+        </div>
+
+        <div id="optionsSection" class="hidden" style="margin-top: var(--spacing-8);">
+            <div class="glass-card">
+                <h3 style="margin-bottom: var(--spacing-4);">Conversion Settings</h3>
+
+                <label style="display: block; margin-bottom: var(--spacing-2);">Quality (DPI):</label>
+                <select class="input" id="qualitySelect" style="max-width: 200px;">
+                    <option value="1">Standard (72 DPI)</option>
+                    <option value="2" selected>High (150 DPI)</option>
+                    <option value="3">Very High (300 DPI)</option>
+                </select>
+
+                <div style="margin-top: var(--spacing-6);">
+                    <button class="btn btn-primary btn-large" onclick="convertToJPG()" id="convertBtn">
+                        🖼️ Convert to JPG
+                    </button>
+                </div>
+            </div>
+
+            <div id="progressSection" class="hidden" style="margin-top: var(--spacing-6);"></div>
+        </div>
+    </div>
+
+    <script src="../assets/js/components.js"></script>
+    <script src="../assets/js/pdf-utils.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script>
+        let pdfFile = null;
+        let pdfPages = 0;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const uploadZone = Components.createFileUpload({
+                accept: '.pdf',
+                multiple: false,
+                title: 'Drop PDF file here or click to upload',
+                subtitle: 'Supported format: PDF (Max 50MB)',
+                icon: '🖼️',
+                onFilesSelected: async (files) => {
+                    pdfFile = files[0];
+                    pdfPages = await PDFUtils.getPageCount(pdfFile);
+                    document.getElementById('optionsSection').classList.remove('hidden');
+                    Components.showToast(`PDF loaded: ${pdfPages} pages`, 'success');
+                }
+            });
+            document.getElementById('fileUploadZone').appendChild(uploadZone);
+        });
+
+        async function convertToJPG() {
+            if (!pdfFile) return;
+
+            const btn = document.getElementById('convertBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<div class="spinner spinner-small"></div> Converting...';
+
+            const progressSection = document.getElementById('progressSection');
+            progressSection.classList.remove('hidden');
+            const progressBar = Components.createProgressBar(0);
+            progressSection.innerHTML = '<p style="text-align: center; margin-bottom: var(--spacing-3);">Converting pages to JPG...</p>';
+            progressSection.appendChild(progressBar);
+
+            try {
+                const quality = parseInt(document.getElementById('qualitySelect').value);
+                const scaleMap = { 1: 1, 2: 2, 3: 4 };
+                const scale = scaleMap[quality];
+
+                const images = await PDFUtils.convertAllPagesToImages(pdfFile, 'jpeg', (current, total) => {
+                    const progress = (current / total) * 100;
+                    Components.updateProgress(progressBar, progress);
+                    progressSection.firstChild.textContent = `Converting page ${current} of ${total}...`;
+                });
+
+                // Create ZIP
+                const zip = new JSZip();
+                images.forEach((imgBlob, index) => {
+                    zip.file(`page-${index + 1}.jpg`, imgBlob);
+                });
+
+                const zipBlob = await zip.generateAsync({ type: 'blob' });
+                Components.downloadFile(zipBlob, 'pdf-to-jpg.zip');
+
+                Components.showToast('Conversion complete!', 'success');
+                setTimeout(() => location.reload(), 2000);
+
+            } catch (error) {
+                console.error('Conversion error:', error);
+                Components.showToast('Conversion failed: ' + error.message, 'error');
+                btn.disabled = false;
+                btn.innerHTML = '🖼️ Convert to JPG';
+            }
+        }
+    </script>
+</body>
+
+</html>

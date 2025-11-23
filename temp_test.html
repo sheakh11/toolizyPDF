@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF Viewer - View PDF Files Online | PDF Tools Pro</title>
+    <meta name="description"
+        content="View PDF files directly in your browser with advanced controls. Features: zoom, navigate, search, and more.">
+
+    <link rel="stylesheet" href="../assets/css/main.css">
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👁️</text></svg>">
+
+    <style>
+        .tool-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: var(--spacing-8) var(--spacing-6);
+        }
+
+        .tool-header {
+            text-align: center;
+            margin-bottom: var(--spacing-8);
+        }
+
+        .tool-title {
+            font-size: var(--font-size-4xl);
+            margin-bottom: var(--spacing-3);
+        }
+
+        .tool-description {
+            font-size: var(--font-size-lg);
+            color: var(--color-text-secondary);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .viewer-layout {
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            gap: var(--spacing-6);
+            margin-top: var(--spacing-8);
+        }
+
+        .thumbnails-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(var(--glass-blur));
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-xl);
+            padding: var(--spacing-4);
+            max-height: 800px;
+            overflow-y: auto;
+        }
+
+        .thumbnail {
+            width: 100%;
+            border: 2px solid transparent;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            margin-bottom: var(--spacing-3);
+            transition: all var(--transition-fast);
+        }
+
+        .thumbnail:hover {
+            border-color: var(--color-accent-primary);
+            transform: scale(1.05);
+        }
+
+        .thumbnail.active {
+            border-color: var(--color-accent-primary);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .viewer-main {
+            background: var(--glass-bg);
+            backdrop-filter: blur(var(--glass-blur));
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-xl);
+            padding: var(--spacing-6);
+        }
+
+        .viewer-controls {
+            display: flex;
+            gap: var(--spacing-3);
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: var(--spacing-6);
+            padding-bottom: var(--spacing-4);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .page-info {
+            color: var(--color-text-secondary);
+            font-weight: 600;
+        }
+
+        .canvas-container {
+            background: var(--color-bg-tertiary);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-6);
+            text-align: center;
+            overflow: auto;
+            max-height: 750px;
+        }
+
+        #pdfCanvas {
+            max-width: 100%;
+            height: auto;
+            box-shadow: var(--shadow-xl);
+            border-radius: var(--radius-md);
+        }
+
+        @media (max-width: 768px) {
+            .viewer-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .thumbnails-panel {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="tool-container">
+        <div class="tool-header">
+            <h1 class="tool-title">👁️ PDF Viewer</h1>
+            <p class="tool-description">
+                View and navigate PDF files directly in your browser with advanced controls, zoom, and page navigation.
+            </p>
+            <p class="tool-description rtl" style="display: none;">
+                عرض وتصفح ملفات PDF مباشرة في متصفحك مع عناصر تحكم متقدمة والتكبير والتنقل بين الصفحات.
+            </p>
+        </div>
+
+        <!-- File Upload Section -->
+        <div id="uploadSection">
+            <div class="glass-card text-center" style="max-width: 600px; margin: 0 auto;">
+                <div id="fileUploadZone"></div>
+            </div>
+        </div>
+
+        <!-- Viewer Section (Hidden Initially) -->
+        <div id="viewerSection" class="hidden">
+            <div class="viewer-layout">
+                <!-- Thumbnails Panel -->
+                <div class="thumbnails-panel" id="thumbnailsPanel">
+                    <h4 style="margin-bottom: var(--spacing-4); text-align: center;">Pages</h4>
+                    <div id="thumbnails"></div>
+                </div>
+
+                <!-- Main Viewer -->
+                <div class="viewer-main">
+                    <div class="viewer-controls">
+                        <button class="btn btn-secondary btn-small" onclick="viewer.firstPage()">⏮️ First</button>
+                        <button class="btn btn-secondary btn-small" onclick="viewer.previousPage()">◀️ Prev</button>
+
+                        <span class="page-info">
+                            Page <span id="currentPage">1</span> of <span id="totalPages">1</span>
+                        </span>
+
+                        <button class="btn btn-secondary btn-small" onclick="viewer.nextPage()">Next ▶️</button>
+                        <button class="btn btn-secondary btn-small" onclick="viewer.lastPage()">Last ⏭️</button>
+
+                        <div style="width: 2px; height: 30px; background: var(--glass-border);"></div>
+
+                        <button class="btn btn-secondary btn-small" onclick="viewer.zoomOut()">🔍-</button>
+                        <span class="page-info"><span id="zoomLevel">100</span>%</span>
+                        <button class="btn btn-secondary btn-small" onclick="viewer.zoomIn()">🔍+</button>
+
+                        <button class="btn btn-secondary btn-small" onclick="viewer.fitWidth()">↔️ Fit Width</button>
+                        <button class="btn btn-secondary btn-small" onclick="viewer.resetZoom()">↺ Reset</button>
+                    </div>
+
+                    <div class="canvas-container">
+                        <canvas id="pdfCanvas"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../assets/js/components.js"></script>
+    <script src="../assets/js/pdf-utils.js"></script>
+    <script>
+        // PDF Viewer Logic
+        const viewer = {
+            pdfDoc: null,
+            currentPage: 1,
+            scale: 1.5,
+
+            async init(file) {
+                try {
+                    Components.showToast('Loading PDF...', 'info');
+
+                    this.pdfDoc = await PDFUtils.loadPDFWithPDFJS(file);
+                    document.getElementById('totalPages').textContent = this.pdfDoc.numPages;
+
+                    // Show viewer, hide upload
+                    document.getElementById('uploadSection').classList.add('hidden');
+                    document.getElementById('viewerSection').classList.remove('hidden');
+
+                    // Generate thumbnails
+                    await this.generateThumbnails();
+
+                    // Render first page
+                    await this.renderPage(1);
+
+                    Components.showToast('PDF loaded successfully!', 'success');
+                } catch (error) {
+                    console.error('Error loading PDF:', error);
+                    Components.showToast('Failed to load PDF: ' + error.message, 'error');
+                }
+            },
+
+            async renderPage(pageNum) {
+                if (!this.pdfDoc || pageNum < 1 || pageNum > this.pdfDoc.numPages) return;
+
+                this.currentPage = pageNum;
+                document.getElementById('currentPage').textContent = pageNum;
+
+                const page = await this.pdfDoc.getPage(pageNum);
+                const canvas = document.getElementById('pdfCanvas');
+
+                await PDFUtils.renderPageToCanvas(page, canvas, this.scale);
+
+                // Update active thumbnail
+                document.querySelectorAll('.thumbnail').forEach((thumb, idx) => {
+                    thumb.classList.toggle('active', idx + 1 === pageNum);
+                });
+            },
+
+            async generateThumbnails() {
+                const container = document.getElementById('thumbnails');
+                container.innerHTML = '';
+
+                for (let i = 1; i <= Math.min(this.pdfDoc.numPages, 50); i++) {
+                    const page = await this.pdfDoc.getPage(i);
+                    const canvas = document.createElement('canvas');
+
+                    await PDFUtils.renderPageToCanvas(page, canvas, 0.3);
+
+                    canvas.className = 'thumbnail';
+                    canvas.onclick = () => this.renderPage(i);
+
+                    const pageLabel = document.createElement('div');
+                    pageLabel.textContent = `Page ${i}`;
+                    pageLabel.style.cssText = 'text-align: center; font-size: 0.75rem; margin-top: var(--spacing-1);';
+
+                    const thumbWrapper = document.createElement('div');
+                    thumbWrapper.appendChild(canvas);
+                    thumbWrapper.appendChild(pageLabel);
+
+                    container.appendChild(thumbWrapper);
+                }
+            },
+
+            nextPage() {
+                if (this.currentPage < this.pdfDoc.numPages) {
+                    this.renderPage(this.currentPage + 1);
+                }
+            },
+
+            previousPage() {
+                if (this.currentPage > 1) {
+                    this.renderPage(this.currentPage - 1);
+                }
+            },
+
+            firstPage() {
+                this.renderPage(1);
+            },
+
+            lastPage() {
+                this.renderPage(this.pdfDoc.numPages);
+            },
+
+            zoomIn() {
+                this.scale *= 1.2;
+                this.updateZoom();
+                this.renderPage(this.currentPage);
+            },
+
+            zoomOut() {
+                this.scale /= 1.2;
+                this.updateZoom();
+                this.renderPage(this.currentPage);
+            },
+
+            resetZoom() {
+                this.scale = 1.5;
+                this.updateZoom();
+                this.renderPage(this.currentPage);
+            },
+
+            async fitWidth() {
+                const canvas = document.getElementById('pdfCanvas');
+                const container = canvas.parentElement;
+                const page = await this.pdfDoc.getPage(this.currentPage);
+                const viewport = page.getViewport({ scale: 1 });
+
+                this.scale = (container.clientWidth - 50) / viewport.width;
+                this.updateZoom();
+                this.renderPage(this.currentPage);
+            },
+
+            updateZoom() {
+                document.getElementById('zoomLevel').textContent = Math.round(this.scale * 100);
+            }
+        };
+
+        // Setup file upload
+        document.addEventListener('DOMContentLoaded', () => {
+            const uploadZone = Components.createFileUpload({
+                accept: '.pdf',
+                multiple: false,
+                title: 'Drop PDF file here or click to upload',
+                subtitle: 'Supported format: PDF (Max 50MB)',
+                icon: '👁️',
+                onFilesSelected: (files) => {
+                    if (files.length > 0) {
+                        viewer.init(files[0]);
+                    }
+                }
+            });
+
+            document.getElementById('fileUploadZone').appendChild(uploadZone);
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (!viewer.pdfDoc) return;
+
+            switch (e.key) {
+                case 'ArrowLeft':
+                case 'ArrowUp':
+                    e.preventDefault();
+                    viewer.previousPage();
+                    break;
+                case 'ArrowRight':
+                case 'ArrowDown':
+                    e.preventDefault();
+                    viewer.nextPage();
+                    break;
+                case 'Home':
+                    e.preventDefault();
+                    viewer.firstPage();
+                    break;
+                case 'End':
+                    e.preventDefault();
+                    viewer.lastPage();
+                    break;
+            }
+        });
+    </script>
+</body>
+
+</html>

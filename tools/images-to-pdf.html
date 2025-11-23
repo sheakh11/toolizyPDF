@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Images to PDF - Create PDF from Multiple Images | PDF Tools Pro</title>
+    <link rel="stylesheet" href="../assets/css/main.css">
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖼️</text></svg>">
+</head>
+
+<body>
+    <div style="max-width: 900px; margin: 0 auto; padding: var(--spacing-8) var(--spacing-6);">
+        <div style="text-align: center; margin-bottom: var(--spacing-8);">
+            <h1 style="font-size: var(--font-size-4xl);">🖼️ Images to PDF</h1>
+            <p style="font-size: var(--font-size-lg); color: var(--color-text-secondary);">
+                Convert multiple images (JPG, PNG, WEBP) into a single PDF document.
+            </p>
+        </div>
+
+        <div class="glass-card text-center">
+            <div id="fileUploadZone"></div>
+        </div>
+
+        <div id="imagesSection" class="hidden" style="margin-top: var(--spacing-8);">
+            <div id="imagesList"
+                style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--spacing-4); margin-bottom: var(--spacing-6);">
+            </div>
+
+            <div class="glass-card">
+                <label style="display: block; margin-bottom: var(--spacing-2);">Page Size:</label>
+                <select class="input" id="pageSizeSelect" style="max-width: 200px;">
+                    <option value="A4">A4</option>
+                    <option value="Letter">Letter</option>
+                </select>
+                <button class="btn btn-primary btn-large" onclick="createPDF()"
+                    style="margin-top: var(--spacing-4);">Create PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../assets/js/components.js"></script>
+    <script src="../assets/js/pdf-utils.js"></script>
+    <script>
+        let imageFiles = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const uploadZone = Components.createFileUpload({
+                accept: 'image/*',
+                multiple: true,
+                title: 'Drop images here',
+                icon: '🖼️',
+                onFilesSelected: (files) => {
+                    imageFiles.push(...files);
+                    updateImagesList();
+                    document.getElementById('imagesSection').classList.remove('hidden');
+                }
+            });
+            document.getElementById('fileUploadZone').appendChild(uploadZone);
+        });
+
+        function updateImagesList() {
+            const container = document.getElementById('imagesList');
+            container.innerHTML = '';
+            imageFiles.forEach((file, i) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const div = document.createElement('div');
+                    div.style.position = 'relative';
+                    div.innerHTML = `
+            <img src="${e.target.result}" style="width: 100%; height: 150px; object-fit: cover; border-radius: var(--radius-lg);">
+            <button onclick="removeImage(${i})" style="position: absolute; top: 5px; right: 5px; background: red; color: white; border: none; border-radius: 50%; width: 25px; height: 25px;">×</button>
+          `;
+                    container.appendChild(div);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function removeImage(index) {
+            imageFiles.splice(index, 1);
+            updateImagesList();
+        }
+
+        async function createPDF() {
+            Components.showToast('Creating PDF...', 'info');
+            try {
+                const pageSize = document.getElementById('pageSizeSelect').value;
+                const pdfBytes = await PDFUtils.createPDFFromImages(imageFiles, { pageSize });
+                const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+                Components.downloadFile(blob, 'images-to-pdf.pdf');
+                Components.showToast('PDF created!', 'success');
+                setTimeout(() => location.reload(), 2000);
+            } catch (error) {
+                Components.showToast('Error: ' + error.message, 'error');
+            }
+        }
+    </script>
+</body>
+
+</html>

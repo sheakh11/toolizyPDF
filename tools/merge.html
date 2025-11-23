@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Merge PDF Files - Combine PDFs Online | PDF Tools Pro</title>
+    <meta name="description"
+        content="Combine multiple PDF files into one document. Drag to reorder, select pages, and merge PDFs easily.">
+
+    <link rel="stylesheet" href="../assets/css/main.css">
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔗</text></svg>">
+
+    <style>
+        .tool-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: var(--spacing-8) var(--spacing-6);
+        }
+
+        .tool-header {
+            text-align: center;
+            margin-bottom: var(--spacing-8);
+        }
+
+        .files-list {
+            margin: var(--spacing-8) 0;
+        }
+
+        .file-item {
+            background: var(--glass-bg);
+            backdrop-filter: blur(var(--glass-blur));
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-4);
+            margin-bottom: var(--spacing-3);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-4);
+            cursor: move;
+            transition: all var(--transition-fast);
+        }
+
+        .file-item:hover {
+            background: var(--glass-bg-hover);
+            transform: translateX(5px);
+        }
+
+        .file-item.dragging {
+            opacity: 0.5;
+        }
+
+        .file-icon {
+            font-size: 2rem;
+        }
+
+        .file-info {
+            flex: 1;
+        }
+
+        .file-name {
+            font-weight: 600;
+            margin-bottom: var(--spacing-1);
+        }
+
+        .file-details {
+            font-size: var(--font-size-sm);
+            color: var(--color-text-tertiary);
+        }
+
+        .file-actions {
+            display: flex;
+            gap: var(--spacing-2);
+        }
+
+        .drag-handle {
+            cursor: move;
+            color: var(--color-text-tertiary);
+            font-size: 1.5rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="tool-container">
+        <div class="tool-header">
+            <h1 class="tool-title" style="font-size: var(--font-size-4xl);">🔗 Merge PDF Files</h1>
+            <p class="tool-description"
+                style="font-size: var(--font-size-lg); color: var(--color-text-secondary); max-width: 700px; margin: 0 auto;">
+                Combine multiple PDF files into one document. Upload files, reorder them by dragging, and merge into a
+                single PDF.
+            </p>
+            <p class="tool-description rtl"
+                style="display: none; font-size: var(--font-size-lg); color: var(--color-text-secondary); max-width: 700px; margin: 0 auto;">
+                دمج عدة ملفات PDF في مستند واحد. ارفع الملفات، أعد ترتيبها بالسحب، وادمجها في PDF واحد.
+            </p>
+        </div>
+
+        <!-- File Upload Section -->
+        <div class="glass-card text-center">
+            <div id="fileUploadZone"></div>
+            <p style="color: var(--color-text-tertiary); margin-top: var(--spacing-4); font-size: var(--font-size-sm);">
+                💡 Tip: You can drag files to reorder them before merging
+            </p>
+        </div>
+
+        <!-- Files List -->
+        <div id="filesSection" class="hidden">
+            <div class="files-list">
+                <h3 style="margin-bottom: var(--spacing-4);">Files to Merge (<span id="fileCount">0</span>)</h3>
+                <div id="filesList"></div>
+            </div>
+
+            <div style="display: flex; gap: var(--spacing-4); justify-content: center; flex-wrap: wrap;">
+                <button class="btn btn-secondary" onclick="addMoreFiles()">➕ Add More Files</button>
+                <button class="btn btn-primary btn-large" onclick="mergePDFs()" id="mergeBtn">
+                    <span id="mergeBtnText">🔗 Merge PDFs</span>
+                    <div id="mergeSpinner" class="spinner spinner-small hidden" style="margin-left: var(--spacing-2);">
+                    </div>
+                </button>
+            </div>
+
+            <!-- Progress -->
+            <div id="progressSection" class="hidden" style="margin-top: var(--spacing-6);">
+                <div id="progressBar"></div>
+                <p id="progressText"
+                    style="text-align: center; margin-top: var(--spacing-3); color: var(--color-text-secondary);"></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="../assets/js/components.js"></script>
+    <script src="../assets/js/pdf-utils.js"></script>
+    <script>
+        let pdfFiles = [];
+        let draggedItem = null;
+
+        function setupFileUpload() {
+            const uploadZone = Components.createFileUpload({
+                accept: '.pdf',
+                multiple: true,
+                title: 'Drop PDF files here or click to upload',
+                subtitle: 'Select multiple PDFs to merge (Max 50MB each)',
+                icon: '🔗',
+                onFilesSelected: handleFilesSelected
+            });
+
+            document.getElementById('fileUploadZone').appendChild(uploadZone);
+        }
+
+        async function handleFilesSelected(files) {
+            for (const file of files) {
+                const pageCount = await PDFUtils.getPageCount(file);
+                pdfFiles.push({
+                    file: file,
+                    name: file.name,
+                    size: file.size,
+                    pages: pageCount
+                });
+            }
+
+            updateFilesList();
+            document.getElementById('filesSection').classList.remove('hidden');
+        }
+
+        function updateFilesList() {
+            const container = document.getElementById('filesList');
+            container.innerHTML = '';
+
+            document.getElementById('fileCount').textContent = pdfFiles.length;
+
+            pdfFiles.forEach((pdfFile, index) => {
+                const fileItem = document.createElement('div');
+                fileItem.className = 'file-item';
+                fileItem.draggable = true;
+                fileItem.dataset.index = index;
+
+                fileItem.innerHTML = `
+          <span class="drag-handle">☰</span>
+          <span class="file-icon">📄</span>
+          <div class="file-info">
+            <div class="file-name">${pdfFile.name}</div>
+            <div class="file-details">${Components.formatFileSize(pdfFile.size)} • ${pdfFile.pages} pages</div>
+          </div>
+          <div class="file-actions">
+            <button class="btn btn-icon btn-secondary" onclick="removeFile(${index})" title="Remove">
+              🗑️
+            </button>
+          </div>
+        `;
+
+                // Drag and drop handlers
+                fileItem.addEventListener('dragstart', handleDragStart);
+                fileItem.addEventListener('dragover', handleDragOver);
+                fileItem.addEventListener('drop', handleDrop);
+                fileItem.addEventListener('dragend', handleDragEnd);
+
+                container.appendChild(fileItem);
+            });
+        }
+
+        function handleDragStart(e) {
+            draggedItem = e.currentTarget;
+            e.currentTarget.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+
+            const target = e.currentTarget;
+            if (target !== draggedItem && target.classList.contains('file-item')) {
+                const rect = target.getBoundingClientRect();
+                const midY = rect.top + rect.height / 2;
+
+                if (e.clientY < midY) {
+                    target.parentNode.insertBefore(draggedItem, target);
+                } else {
+                    target.parentNode.insertBefore(draggedItem, target.nextSibling);
+                }
+            }
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            reorderFiles();
+        }
+
+        function handleDragEnd(e) {
+            e.currentTarget.classList.remove('dragging');
+            draggedItem = null;
+        }
+
+        function reorderFiles() {
+            const items = document.querySelectorAll('.file-item');
+            const newOrder = [];
+
+            items.forEach(item => {
+                const index = parseInt(item.dataset.index);
+                newOrder.push(pdfFiles[index]);
+            });
+
+            pdfFiles = newOrder;
+            updateFilesList();
+        }
+
+        function removeFile(index) {
+            pdfFiles.splice(index, 1);
+            updateFilesList();
+
+            if (pdfFiles.length === 0) {
+                document.getElementById('filesSection').classList.add('hidden');
+            }
+        }
+
+        function addMoreFiles() {
+            const input = document.querySelector('input[type="file"]');
+            if (input) input.click();
+        }
+
+        async function mergePDFs() {
+            if (pdfFiles.length < 2) {
+                Components.showToast('Please add at least 2 PDF files to merge', 'warning');
+                return;
+            }
+
+            const btn = document.getElementById('mergeBtn');
+            const btnText = document.getElementById('mergeBtnText');
+            const spinner = document.getElementById('mergeSpinner');
+            const progressSection = document.getElementById('progressSection');
+            const progressBar = Components.createProgressBar(0);
+
+            btn.disabled = true;
+            btnText.textContent = 'Merging...';
+            spinner.classList.remove('hidden');
+            progressSection.classList.remove('hidden');
+            document.getElementById('progressBar').appendChild(progressBar);
+
+            try {
+                const files = pdfFiles.map(pf => pf.file);
+
+                const mergedPdfBytes = await PDFUtils.mergePDFs(files, (current, total) => {
+                    const progress = (current / total) * 100;
+                    Components.updateProgress(progressBar, progress);
+                    document.getElementById('progressText').textContent =
+                        `Processing file ${current} of ${total}...`;
+                });
+
+                Components.updateProgress(progressBar, 100);
+                document.getElementById('progressText').textContent = 'Merge complete! Preparing download...';
+
+                // Download merged PDF
+                const blob = new Blob([mergedPdfBytes], { type: 'application/pdf' });
+                Components.downloadFile(blob, 'merged-document.pdf');
+
+                Components.showToast('PDFs merged successfully!', 'success');
+
+                // Reset after 2 seconds
+                setTimeout(() => {
+                    location.reload();
+                }, 2000);
+
+            } catch (error) {
+                console.error('Merge error:', error);
+                Components.showToast('Failed to merge PDFs: ' + error.message, 'error');
+                btn.disabled = false;
+                btnText.textContent = '🔗 Merge PDFs';
+                spinner.classList.add('hidden');
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', setupFileUpload);
+    </script>
+</body>
+
+</html>

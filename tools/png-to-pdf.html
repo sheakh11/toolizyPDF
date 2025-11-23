@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PNG to PDF - Convert PNG Images to PDF | PDF Tools Pro</title>
+    <link rel="stylesheet" href="../assets/css/main.css">
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖌️</text></svg>">
+</head>
+
+<body>
+    <div style="max-width: 900px; margin: 0 auto; padding: var(--spacing-8) var(--spacing-6);">
+        <div style="text-align: center; margin-bottom: var(--spacing-8);">
+            <h1 style="font-size: var(--font-size-4xl);">🖌️ PNG to PDF</h1>
+            <p style="font-size: var(--font-size-lg); color: var(--color-text-secondary);">Convert PNG images to PDF
+                document.</p>
+        </div>
+
+        <div class="glass-card text-center">
+            <div id="fileUploadZone"></div>
+        </div>
+
+        <div id="imagesSection" class="hidden" style="margin-top: var(--spacing-8);">
+            <div id="imagesList"
+                style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--spacing-4); margin-bottom: var(--spacing-6);">
+            </div>
+            <button class="btn btn-primary btn-large" onclick="createPDF()">Create PDF</button>
+        </div>
+    </div>
+
+    <script src="../assets/js/components.js"></script>
+    <script src="../assets/js/pdf-utils.js"></script>
+    <script>
+        let imageFiles = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const uploadZone = Components.createFileUpload({
+                accept: 'image/png',
+                multiple: true,
+                title: 'Drop PNG images here',
+                icon: '🖌️',
+                onFilesSelected: (files) => {
+                    imageFiles.push(...files);
+                    updateImagesList();
+                    document.getElementById('imagesSection').classList.remove('hidden');
+                }
+            });
+            document.getElementById('fileUploadZone').appendChild(uploadZone);
+        });
+
+        function updateImagesList() {
+            const container = document.getElementById('imagesList');
+            container.innerHTML = '';
+            imageFiles.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const div = document.createElement('div');
+                    div.innerHTML = `<img src="${e.target.result}" style="width: 100%; height: 150px; object-fit: cover; border-radius: var(--radius-lg);">`;
+                    container.appendChild(div);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function createPDF() {
+            Components.showToast('Creating PDF...', 'info');
+            try {
+                const pdfBytes = await PDFUtils.createPDFFromImages(imageFiles, { pageSize: 'A4' });
+                const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+                Components.downloadFile(blob, 'png-to-pdf.pdf');
+                Components.showToast('PDF created!', 'success');
+                setTimeout(() => location.reload(), 2000);
+            } catch (error) {
+                Components.showToast('Error: ' + error.message, 'error');
+            }
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="Toolizy - Professional PDF tools platform. 17 free, fully working tools for PDF processing. Convert, merge, split, compress, edit PDFs entirely in your browser. 100% private and secure.">
+  <meta name="keywords" content="Toolizy, PDF converter, PDF tools, merge PDF, split PDF, compress PDF, free PDF tools">
+  <meta name="author" content="Dr.Adam">
+
+  <title>Toolizy - 17 Professional PDF Tools | 100% Free & Private</title>
+
+  <link rel="stylesheet" href="./assets/css/main.css">
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛠️</text></svg>">
+
+  <style>
+    .hero {
+      text-align: center;
+      padding: var(--spacing-20) 0 var(--spacing-16);
+      position: relative;
+    }
+
+    .hero-title {
+      font-size: var(--font-size-6xl);
+      font-weight: 800;
+      margin-bottom: var(--spacing-6);
+      animation: fadeInUp 0.8s ease-out;
+    }
+
+    .hero-subtitle {
+      font-size: var(--font-size-2xl);
+      color: var(--color-text-secondary);
+      max-width: 800px;
+      margin: 0 auto var(--spacing-8);
+      animation: fadeInUp 0.8s ease-out 0.2s backwards;
+    }
+
+    .hero-features {
+      display: flex;
+      gap: var(--spacing-8);
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: var(--spacing-12);
+      animation: fadeInUp 0.8s ease-out 0.4s backwards;
+    }
+
+    .hero-feature {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-2);
+      font-size: var(--font-size-lg);
+      color: var(--color-text-accent);
+    }
+
+    .hero-feature-icon {
+      font-size: var(--font-size-3xl);
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .tools-section {
+      padding: var(--spacing-12) 0;
+    }
+
+    .section-title {
+      font-size: var(--font-size-4xl);
+      text-align: center;
+      margin-bottom: var(--spacing-3);
+    }
+
+    .section-subtitle {
+      text-align: center;
+      color: var(--color-text-tertiary);
+      margin-bottom: var(--spacing-12);
+      font-size: var(--font-size-lg);
+    }
+
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: var(--spacing-6);
+    }
+
+    .tool-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(var(--glass-blur));
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-xl);
+      padding: var(--spacing-6);
+      cursor: pointer;
+      transition: all var(--transition-base);
+      position: relative;
+      overflow: hidden;
+      text-decoration: none;
+      display: block;
+    }
+
+    .tool-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--gradient-primary);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform var(--transition-base);
+    }
+
+    .tool-card:hover {
+      background: var(--glass-bg-hover);
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: var(--shadow-xl), var(--shadow-glow);
+      border-color: var(--color-accent-primary);
+    }
+
+    .tool-card:hover::before {
+      transform: scaleX(1);
+    }
+
+    .tool-icon {
+      font-size: 3rem;
+      margin-bottom: var(--spacing-4);
+      display: block;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+    }
+
+    .tool-name {
+      font-size: var(--font-size-xl);
+      font-weight: 700;
+      margin-bottom: var(--spacing-2);
+      color: var(--color-text-primary);
+    }
+
+    .tool-description {
+      font-size: var(--font-size-sm);
+      color: var(--color-text-tertiary);
+      line-height: 1.5;
+    }
+
+    .tool-badge {
+      position: absolute;
+      top: var(--spacing-3);
+      right: var(--spacing-3);
+      background: var(--gradient-primary);
+      color: white;
+      padding: var(--spacing-1) var(--spacing-3);
+      border-radius: var(--radius-full);
+      font-size: var(--font-size-xs);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .category-header {
+      margin-top: var(--spacing-16);
+      margin-bottom: var(--spacing-8);
+      text-align: center;
+      position: relative;
+    }
+
+    .category-header h3 {
+      font-size: var(--font-size-3xl);
+      display: inline-block;
+      padding: 0 var(--spacing-6);
+      background: var(--color-bg-primary);
+      position: relative;
+      z-index: 1;
+    }
+
+    .category-header::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--glass-border), transparent);
+    }
+
+    @media (max-width: 768px) {
+      .hero-title {
+        font-size: var(--font-size-4xl);
+      }
+
+      .hero-subtitle {
+        font-size: var(--font-size-lg);
+      }
+
+      .hero-features {
+        flex-direction: column;
+        gap: var(--spacing-4);
+      }
+
+      .tools-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+    <!-- Hero Section -->
+    <section class="hero">
+      <h1 class="hero-title">
+        <span style="font-size: 4rem; display: block; margin-bottom: var(--spacing-4);">🛠️</span>
+        Toolizy
+      </h1>
+      <p class="hero-subtitle ltr">
+        17 professional PDF tools, completely free.
+        <br>
+        Process files directly in your browser - fast, secure, and 100% private.
+      </p>
+      <p class="hero-subtitle rtl" style="display: none;">
+        17 أداة احترافية لملفات PDF، مجانية تماماً.
+        <br>
+        معالجة الملفات مباشرة في متصفحك - سريع، آمن، وخاص 100%.
+      </p>
+
+      <div class="hero-features">
+        <div class="hero-feature">
+          <span class="hero-feature-icon">🔒</span>
+          <span class="ltr">100% Private</span>
+          <span class="rtl" style="display: none;">خصوصية 100%</span>
+        </div>
+        <div class="hero-feature">
+          <span class="hero-feature-icon">⚡</span>
+          <span class="ltr">Lightning Fast</span>
+          <span class="rtl" style="display: none;">سرعة فائقة</span>
+        </div>
+        <div class="hero-feature">
+          <span class="hero-feature-icon">🆓</span>
+          <span class="ltr">Completely Free</span>
+          <span class="rtl" style="display: none;">مجاني تماماً</span>
+        </div>
+        <div class="hero-feature">
+          <span class="hero-feature-icon">🌐</span>
+          <span class="ltr">Works Offline</span>
+          <span class="rtl" style="display: none;">يعمل بدون إنترنت</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tools Section -->
+    <section class="tools-section" id="tools">
+      <h2 class="section-title"><span class="ltr">All PDF Tools</span><span class="rtl" style="display: none;">جميع
+          أدوات PDF</span></h2>
+      <p class="section-subtitle"><span class="ltr">Choose from 17 fully working professional tools</span><span
+          class="rtl" style="display: none;">اختر من بين 17 أداة احترافية تعمل بالكامل</span></p>
+
+      <!-- VIEWING & ORGANIZATION -->
+      <div class="category-header">
+        <h3><span class="ltr">📖 Viewing & Organization</span><span class="rtl" style="display: none;">📖 العرض
+            والتنظيم</span></h3>
+      </div>
+      <div class="tools-grid">
+        <a href="tools/viewer.html" class="tool-card">
+          <span class="tool-icon">👁️</span>
+          <div class="tool-name"><span class="ltr">PDF Viewer</span><span class="rtl" style="display: none;">عارض
+              PDF</span></div>
+          <div class="tool-description"><span class="ltr">View and navigate PDFs with advanced controls</span><span
+              class="rtl" style="display: none;">عرض وتصفح ملفات PDF بأدوات متقدمة</span></div>
+        </a>
+
+        <a href="tools/organize.html" class="tool-card">
+          <span class="tool-icon">🔄</span>
+          <div class="tool-name"><span class="ltr">Organize PDF</span><span class="rtl" style="display: none;">تنظيم
+              PDF</span></div>
+          <div class="tool-description"><span class="ltr">Reorder, delete, or add pages</span><span class="rtl"
+              style="display: none;">إعادة ترتيب أو حذف أو إضافة الصفحات</span></div>
+        </a>
+
+        <a href="tools/rotate.html" class="tool-card">
+          <span class="tool-icon">↻</span>
+          <div class="tool-name"><span class="ltr">Rotate PDF</span><span class="rtl" style="display: none;">تدوير
+              PDF</span></div>
+          <div class="tool-description"><span class="ltr">Rotate individual pages or entire documents</span><span
+              class="rtl" style="display: none;">تدوير صفحات فردية أو المستندات كاملة</span></div>
+        </a>
+
+        <a href="tools/split.html" class="tool-card">
+          <span class="tool-icon">✂️</span>
+          <div class="tool-name"><span class="ltr">Split PDF</span><span class="rtl" style="display: none;">تقسيم
+              PDF</span></div>
+          <div class="tool-description"><span class="ltr">Extract pages or split into multiple files</span><span
+              class="rtl" style="display: none;">استخراج الصفحات أو التقسيم إلى ملفات متعددة</span></div>
+        </a>
+
+        <a href="tools/merge.html" class="tool-card">
+          <span class="tool-badge"><span class="ltr">Popular</span><span class="rtl"
+              style="display: none;">شائع</span></span>
+          <span class="tool-icon">🔗</span>
+          <div class="tool-name"><span class="ltr">Merge PDF</span><span class="rtl" style="display: none;">دمج
+              PDF</span></div>
+          <div class="tool-description"><span class="ltr">Combine multiple PDFs into one</span><span class="rtl"
+              style="display: none;">دمج عدة ملفات PDF في ملف واحد</span></div>
+        </a>
+      </div>
+
+      <!-- CONVERSION TOOLS -->
+      <div class="category-header">
+        <h3><span class="ltr">🔄 Conversion Tools</span><span class="rtl" style="display: none;">🔄 أدوات التحويل</span>
+        </h3>
+      </div>
+      <div class="tools-grid">
+        <a href="tools/pdf-to-jpg.html" class="tool-card">
+          <span class="tool-badge"><span class="ltr">Popular</span><span class="rtl"
+              style="display: none;">شائع</span></span>
+          <span class="tool-icon">🖼️</span>
+          <div class="tool-name"><span class="ltr">PDF to JPG</span><span class="rtl" style="display: none;">PDF إلى
+              JPG</span></div>
+          <div class="tool-description"><span class="ltr">Convert PDF pages to JPG images</span><span class="rtl"
+              style="display: none;">تحويل صفحات PDF إلى صور JPG</span></div>
+        </a>
+
+        <a href="tools/pdf-to-png.html" class="tool-card">
+          <span class="tool-icon">🎨</span>
+          <div class="tool-name"><span class="ltr">PDF to PNG</span><span class="rtl" style="display: none;">PDF إلى
+              PNG</span></div>
+          <div class="tool-description"><span class="ltr">Export as high-quality PNG images</span><span class="rtl"
+              style="display: none;">تصدير كصور PNG عالية الجودة</span></div>
+        </a>
+
+        <a href="tools/jpg-to-pdf.html" class="tool-card">
+          <span class="tool-icon">📸</span>
+          <div class="tool-name"><span class="ltr">JPG to PDF</span><span class="rtl" style="display: none;">JPG إلى
+              PDF</span></div>
+          <div class="tool-description"><span class="ltr">Create PDF from JPG images</span><span class="rtl"
+              style="display: none;">إنشاء PDF من صور JPG</span></div>
+        </a>
+
+        <a href="tools/png-to-pdf.html" class="tool-card">
+          <span class="tool-icon">🖌️</span>
+          <div class="tool-name"><span class="ltr">PNG to PDF</span><span class="rtl" style="display: none;">PNG إلى
+              PDF</span></div>
+          <div class="tool-description"><span class="ltr">Convert PNG images to PDF</span><span class="rtl"
+              style="display: none;">تحويل صور PNG إلى PDF</span></div>
+        </a>
+
+        <a href="tools/html-to-pdf.html" class="tool-card">
+          <span class="tool-badge"><span class="ltr">Enhanced</span><span class="rtl"
+              style="display: none;">محسّن</span></span>
+          <span class="tool-icon">🌐</span>
+          <div class="tool-name"><span class="ltr">HTML to PDF</span><span class="rtl" style="display: none;">HTML إلى
+              PDF</span></div>
+          <div class="tool-description"><span class="ltr">Convert web pages and HTML to PDF</span><span class="rtl"
+              style="display: none;">تحويل صفحات الويب وHTML إلى PDF</span></div>
+        </a>
+
+        <a href="tools/pdf-to-text.html" class="tool-card">
+          <span class="tool-badge"><span class="ltr">Enhanced</span><span class="rtl"
+              style="display: none;">محسّن</span></span>
+          <span class="tool-icon">📋</span>
+          <div class="tool-name"><span class="ltr">PDF to Text</span><span class="rtl" style="display: none;">PDF إلى
+              نص</span></div>
+          <div class="tool-description"><span class="ltr">Extract plain text from PDFs</span><span class="rtl"
+              style="display: none;">استخراج النص العادي من ملفات PDF</span></div>
+        </a>
+
+        <a href="tools/images-to-pdf.html" class="tool-card">
+          <span class="tool-icon">🖼️</span>
+          <div class="tool-name"><span class="ltr">Images to PDF</span><span class="rtl" style="display: none;">صور إلى
+              PDF</span></div>
+          <div class="tool-description"><span class="ltr">Combine multiple images into one PDF</span><span class="rtl"
+              style="display: none;">دمج صور متعددة في ملف PDF واحد</span></div>
+        </a>
+      </div>
+
+      <!-- EDITING & ENHANCEMENT -->
+      <div class="category-header">
+        <h3><span class="ltr">✏️ Editing & Enhancement</span><span class="rtl" style="display: none;">✏️ التحرير
+            والتحسين</span></h3>
+      </div>
+      <div class="tools-grid">
+        <a href="tools/compress.html" class="tool-card">
+          <span class="tool-badge"><span class="ltr">Popular</span><span class="rtl"
+              style="display: none;">شائع</span></span>
+          <span class="tool-icon">🗜️</span>
+          <div class="tool-name"><span class="ltr">Compress PDF</span><span class="rtl" style="display: none;">ضغط
+              PDF</span></div>
+          <div class="tool-description"><span class="ltr">Reduce file size without losing quality</span><span
+              class="rtl" style="display: none;">تقليل حجم الملف دون فقدان الجودة</span></div>
+        </a>
+
+        <a href="tools/page-numbers.html" class="tool-card">
+          <span class="tool-badge"><span class="ltr">Enhanced</span><span class="rtl"
+              style="display: none;">محسّن</span></span>
+          <span class="tool-icon">🔢</span>
+          <div class="tool-name"><span class="ltr">Add Page Numbers</span><span class="rtl" style="display: none;">إضافة
+              أرقام الصفحات</span></div>
+          <div class="tool-description"><span class="ltr">Add customizable page numbers with Arabic support</span><span
+              class="rtl" style="display: none;">إضافة أرقام صفحات قابلة للتخصيص مع دعم الأرقام العربية</span></div>
+        </a>
+      </div>
+
+      <!-- ADVANCED FEATURES -->
+      <div class="category-header">
+        <h3><span class="ltr">🚀 Advanced Features</span><span class="rtl" style="display: none;">🚀 ميزات متقدمة</span>
+        </h3>
+      </div>
+      <div class="tools-grid">
+        <a href="tools/extract-images.html" class="tool-card">
+          <span class="tool-icon">🎞️</span>
+          <div class="tool-name"><span class="ltr">Extract Images</span><span class="rtl" style="display: none;">استخراج
+              الصور</span></div>
+          <div class="tool-description"><span class="ltr">Get all embedded images from PDFs</span><span class="rtl"
+              style="display: none;">الحصول على جميع الصور المضمنة من ملفات PDF</span></div>
+        </a>
+
+        <a href="tools/extract-text.html" class="tool-card">
+          <span class="tool-icon">📝</span>
+          <div class="tool-name"><span class="ltr">Extract Text</span><span class="rtl" style="display: none;">استخراج
+              النص</span></div>
+          <div class="tool-description"><span class="ltr">Advanced text extraction from PDFs</span><span class="rtl"
+              style="display: none;">استخراج نص متقدم من ملفات PDF</span></div>
+        </a>
+
+        <a href="tools/metadata.html" class="tool-card">
+          <span class="tool-icon">🏷️</span>
+          <div class="tool-name"><span class="ltr">PDF Metadata</span><span class="rtl" style="display: none;">بيانات
+              PDF الوصفية</span></div>
+          <div class="tool-description"><span class="ltr">View and edit PDF properties</span><span class="rtl"
+              style="display: none;">عرض وتحرير خصائص ملفات PDF</span></div>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Scripts -->
+  <script src="./assets/js/components.js"></script>
+  <script src="./assets/js/translations.js"></script>
+  <script>
+    // Initialize language support
+    document.addEventListener('DOMContentLoaded', () => {
+      const savedLang = localStorage.getItem('pdftools_lang') || 'en';
+      updateLanguage(savedLang);
+    });
+
+    function updateLanguage(lang) {
+      localStorage.setItem('pdftools_lang', lang);
+
+      // Toggle LTR/RTL content
+      const ltrElements = document.querySelectorAll('.ltr');
+      const rtlElements = document.querySelectorAll('.rtl');
+
+      if (lang === 'ar') {
+        document.documentElement.setAttribute('dir', 'rtl');
+        document.documentElement.setAttribute('lang', 'ar');
+        ltrElements.forEach(el => el.style.display = 'none');
+        rtlElements.forEach(el => el.style.display = '');
+      } else {
+        document.documentElement.setAttribute('dir', 'ltr');
+        document.documentElement.setAttribute('lang', 'en');
+        ltrElements.forEach(el => el.style.display = '');
+        rtlElements.forEach(el => el.style.display = 'none');
+      }
+    }
+
+    // Listen for language change events from components.js
+    window.addEventListener('languageChanged', (e) => {
+      updateLanguage(e.detail.language);
+    });
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML to PDF - Convert Web Pages to PDF | PDF Tools Pro</title>
+    <link rel="stylesheet" href="../assets/css/main.css">
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌐</text></svg>">
+</head>
+
+<body>
+    <div style="max-width: 900px; margin: 0 auto; padding: var(--spacing-8) var(--spacing-6);">
+        <div style="text-align: center; margin-bottom: var(--spacing-8);">
+            <h1 style="font-size: var(--font-size-4xl);">🌐 <span class="ltr">HTML to PDF</span><span class="rtl"
+                    style="display: none;">HTML إلى PDF</span></h1>
+            <p style="font-size: var(--font-size-lg); color: var(--color-text-secondary);" class="ltr">
+                Convert HTML content or web pages to PDF documents. Supports Arabic and RTL content.
+            </p>
+            <p style="font-size: var(--font-size-lg); color: var(--color-text-secondary); display: none;" class="rtl">
+                تحويل محتوىHTML أو صفحات الويب إلى مستندات PDF. يدعم المحتوى العربي وال RTL.
+            </p>
+        </div>
+
+        <div class="glass-card">
+            <div style="margin-bottom: var(--spacing-6);">
+                <label style="display: block; margin-bottom: var(--spacing-3); font-weight: 600;">
+                    <span class="ltr">Choose Input Method:</span>
+                    <span class="rtl" style="display: none;">اختر طريقة الإدخال:</span>
+                </label>
+
+                <div style="display: flex; gap: var(--spacing-3); flex-wrap: wrap;">
+                    <button class="btn btn-secondary" onclick="switchMode('html')" id="htmlBtn">
+                        📝 <span class="ltr">HTML Code</span><span class="rtl" style="display: none;">كود HTML</span>
+                    </button>
+                    <button class="btn btn-secondary" onclick="switchMode('url')" id="urlBtn">
+                        🌐 <span class="ltr">Web URL</span><span class="rtl" style="display: none;">رابط ويب</span>
+                    </button>
+                    <button class="btn btn-secondary" onclick="switchMode('file')" id="fileBtn">
+                        📄 <span class="ltr">HTML File</span><span class="rtl" style="display: none;">ملف HTML</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- HTML Code Input -->
+            <div id="htmlMode" class="hidden">
+                <label style="display: block; margin-bottom: var(--spacing-2); font-weight: 600;">
+                    <span class="ltr">Enter HTML Code:</span>
+                    <span class="rtl" style="display: none;">أدخل كود HTML:</span>
+                </label>
+                <textarea id="htmlInput" class="textarea" style="min-height: 300px; font-family: monospace;"
+                    placeholder="<html>
+  <body dir='rtl'>
+    <h1>مرحباً بك</h1>
+    <p>محتوى HTML الخاص بك هنا...</p>
+  </body>
+</html>"></textarea>
+            </div>
+
+            <!-- URL Input -->
+            <div id="urlMode" class="hidden">
+                <label style="display: block; margin-bottom: var(--spacing-2); font-weight: 600;">
+                    <span class="ltr">Enter Web URL:</span>
+                    <span class="rtl" style="display: none;">أدخل رابط الويب:</span>
+                </label>
+                <input type="url" id="urlInput" class="input" placeholder="https://example.com">
+                <p
+                    style="color: var(--color-text-tertiary); margin-top: var(--spacing-2); font-size: var(--font-size-sm);">
+                    ⚠️ <span class="ltr">Note: External URLs may have CORS restrictions</span>
+                    <span class="rtl" style="display: none;">ملاحظة: قد تواجه الروابط الخارجية قيود CORS</span>
+                </p>
+            </div>
+
+            <!-- File Input -->
+            <div id="fileMode" class="hidden">
+                <div id="fileUploadZone"></div>
+            </div>
+
+            <!-- Options -->
+            <div id="optionsSection" class="hidden" style="margin-top: var(--spacing-6);">
+                <h4 style="margin-bottom: var(--spacing-4);">
+                    <span class="ltr">PDF Options</span>
+                    <span class="rtl" style="display: none;">خيارات PDF</span>
+                </h4>
+
+                <div
+                    style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--spacing-4);">
+                    <div>
+                        <label style="display: block; margin-bottom: var(--spacing-2);">
+                            <span class="ltr">Page Size</span>
+                            <span class="rtl" style="display: none;">حجم الصفحة</span>
+                        </label>
+                        <select id="pageSizeSelect" class="input">
+                            <option value="a4">A4</option>
+                            <option value="letter">Letter</option>
+                            <option value="legal">Legal</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label style="display: block; margin-bottom: var(--spacing-2);">
+                            <span class="ltr">Orientation</span>
+                            <span class="rtl" style="display: none;">الاتجاه</span>
+                        </label>
+                        <select id="orientationSelect" class="input">
+                            <option value="portrait"><span class="ltr">Portrait / عمودي</span></option>
+                            <option value="landscape"><span class="ltr">Landscape / أفقي</span></option>
+                        </select>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary btn-large" onclick="convertToPDF()" id="convertBtn"
+                    style="margin-top: var(--spacing-6);">
+                    🌐 <span class="ltr">Convert to PDF</span><span class="rtl" style="display: none;">تحويل إلى
+                        PDF</span>
+                </button>
+            </div>
+
+            <div id="progressSection" class="hidden" style="margin-top: var(--spacing-6);"></div>
+        </div>
+    </div>
+
+    <script src="../assets/js/components.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="../assets/js/translations.js"></script>
+    <script>
+        let currentMode = null;
+        let htmlFile = null;
+
+        function switchMode(mode) {
+            currentMode = mode;
+
+            // Hide all modes
+            document.getElementById('htmlMode').classList.add('hidden');
+            document.getElementById('urlMode').classList.add('hidden');
+            document.getElementById('fileMode').classList.add('hidden');
+
+            // Reset button styles
+            document.querySelectorAll('#htmlBtn, #urlBtn, #fileBtn').forEach(btn => {
+                btn.classList.remove('btn-primary');
+                btn.classList.add('btn-secondary');
+            });
+
+            // Show selected mode
+            if (mode === 'html') {
+                document.getElementById('htmlMode').classList.remove('hidden');
+                document.getElementById('htmlBtn').classList.add('btn-primary');
+            } else if (mode === 'url') {
+                document.getElementById('urlMode').classList.remove('hidden');
+                document.getElementById('urlBtn').classList.add('btn-primary');
+            } else if (mode === 'file') {
+                document.getElementById('fileMode').classList.remove('hidden');
+                document.getElementById('fileBtn').classList.add('btn-primary');
+                if (!document.querySelector('#fileUploadZone .file-upload-zone')) {
+                    setupFileUpload();
+                }
+            }
+
+            document.getElementById('optionsSection').classList.remove('hidden');
+        }
+
+        function setupFileUpload() {
+            const uploadZone = Components.createFileUpload({
+                accept: '.html,.htm',
+                multiple: false,
+                title: getCurrentLanguage() === 'ar' ? 'اسحب ملف HTML هنا' : 'Drop HTML file here',
+                subtitle: getCurrentLanguage() === 'ar' ? 'الصيغ: .html, .htm' : 'Formats: .html, .htm',
+                icon: '📄',
+                onFilesSelected: (files) => {
+                    htmlFile = files[0];
+                    Components.showToast(
+                        getCurrentLanguage() === 'ar' ? 'تم تحميل ملف HTML!' : 'HTML file loaded!',
+                        'success'
+                    );
+                }
+            });
+            document.getElementById('fileUploadZone').appendChild(uploadZone);
+        }
+
+        async function convertToPDF() {
+            if (!currentMode) {
+                Components.showToast(getCurrentLanguage() === 'ar' ? 'الرجاء اختيار طريقة الإدخال' : 'Please select an input method', 'warning');
+                return;
+            }
+
+            const isArabic = getCurrentLanguage() === 'ar';
+            const btn = document.getElementById('convertBtn');
+            btn.disabled = true;
+            btn.innerHTML = isArabic ? '<div class="spinner spinner-small"></div> جاري التحويل...' : '<div class="spinner spinner-small"></div> Converting...';
+
+            const progressSection = document.getElementById('progressSection');
+            progressSection.classList.remove('hidden');
+            progressSection.innerHTML = `<p style="text-align: center;">${isArabic ? 'معالجة HTML...' : 'Processing HTML...'}</p>`;
+
+            try {
+                let htmlContent = '';
+
+                // Get HTML content based on mode
+                if (currentMode === 'html') {
+                    htmlContent = document.getElementById('htmlInput').value;
+                } else if (currentMode === 'url') {
+                    const url = document.getElementById('urlInput').value;
+                    if (!url) throw new Error(isArabic ? 'الرجاء إدخال رابط URL' : 'Please enter a URL');
+
+                    progressSection.innerHTML = `<p style="text-align: center;">${isArabic ? 'جلب المحتوى من الرابط...' : 'Fetching content from URL...'}</p>`;
+                    const response = await fetch(url);
+                    htmlContent = await response.text();
+                } else if (currentMode === 'file') {
+                    if (!htmlFile) throw new Error(isArabic ? 'الرجاء رفع ملف HTML' : 'Please upload an HTML file');
+                    htmlContent = await htmlFile.text();
+                }
+
+                if (!htmlContent.trim()) {
+                    throw new Error(isArabic ? 'المحتوى فارغ' : 'Content is empty');
+                }
+
+                // Create temporary container
+                progressSection.innerHTML = `<p style="text-align: center;">${isArabic ? 'تحويل HTML إلى PDF...' : 'Converting HTML to PDF...'}</p>`;
+
+                const container = document.createElement('div');
+                container.innerHTML = htmlContent;
+                container.style.cssText = 'position: absolute; left: -9999px; top: 0; width: 800px;';
+                document.body.appendChild(container);
+
+                // Convert to canvas
+                const canvas = await html2canvas(container, {
+                    scale: 2,
+                    useCORS: true,
+                    allowTaint: true,
+                    backgroundColor: '#ffffff'
+                });
+
+                document.body.removeChild(container);
+
+                // Create PDF
+                const { jsPDF } = window.jspdf;
+                const pageSize = document.getElementById('pageSizeSelect').value;
+                const orientation = document.getElementById('orientationSelect').value;
+
+                const pdf = new jsPDF({
+                    orientation: orientation,
+                    unit: 'mm',
+                    format: pageSize
+                });
+
+                const imgData = canvas.toDataURL('image/png');
+                const pdfWidth = pdf.internal.pageSize.getWidth();
+                const pdfHeight = pdf.internal.pageSize.getHeight();
+
+                const imgWidth = canvas.width;
+                const imgHeight = canvas.height;
+                const ratio = imgWidth / imgHeight;
+
+                let finalWidth = pdfWidth;
+                let finalHeight = pdfWidth / ratio;
+
+                if (finalHeight > pdfHeight) {
+                    finalHeight = pdfHeight;
+                    finalWidth = pdfHeight * ratio;
+                }
+
+                pdf.addImage(imgData, 'PNG', 0, 0, finalWidth, finalHeight);
+                pdf.save('html-to-pdf.pdf');
+
+                progressSection.innerHTML = `<p style="text-align: center; color: var(--color-accent-success);">✅ ${isArabic ? 'تم التحويل بنجاح!' : 'Conversion successful!'}</p>`;
+                Components.showToast(isArabic ? 'تم تحويل HTML إلى PDF بنجاح!' : 'HTML converted to PDF successfully!', 'success');
+
+            } catch (error) {
+                console.error('Conversion error:', error);
+                progressSection.innerHTML = `<p style="text-align: center; color: var(--color-accent-error);">❌ ${error.message}</p>`;
+                Components.showToast(`${isArabic ? 'فشل التحويل:' : 'Conversion failed:'} ${error.message}`, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = isArabic ? '🌐 تحويل إلى PDF' : '🌐 Convert to PDF';
+            }
+        }
+
+        // Initialize with HTML mode
+        document.addEventListener('DOMContentLoaded', () => {
+            switchMode('html');
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Split PDF - Extract Pages from PDF | PDF Tools Pro</title>
+    <meta name="description" content="Split PDF into multiple files. Extract specific pages or split by page ranges.">
+
+    <link rel="stylesheet" href="../assets/css/main.css">
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✂️</text></svg>">
+
+    <style>
+        .tool-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: var(--spacing-8) var(--spacing-6);
+        }
+
+        .split-options {
+            margin-top: var(--spacing-8);
+        }
+
+        .option-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(var(--glass-blur));
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-xl);
+            padding: var(--spacing-6);
+            margin-bottom: var(--spacing-4);
+            cursor: pointer;
+            transition: all var(--transition-base);
+        }
+
+        .option-card:hover {
+            background: var(--glass-bg-hover);
+            border-color: var(--color-accent-primary);
+            transform: translateY(-2px);
+        }
+
+        .option-card.selected {
+            border-color: var(--color-accent-primary);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .option-title {
+            font-size: var(--font-size-xl);
+            font-weight: 700;
+            margin-bottom: var(--spacing-2);
+        }
+
+        .option-description {
+            color: var(--color-text-tertiary);
+        }
+
+        .ranges-input {
+            margin-top: var(--spacing-6);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="tool-container">
+        <div class="tool-header" style="text-align: center; margin-bottom: var(--spacing-8);">
+            <h1 style="font-size: var(--font-size-4xl); margin-bottom: var(--spacing-3);">✂️ Split PDF</h1>
+            <p
+                style="font-size: var(--font-size-lg); color: var(--color-text-secondary); max-width: 700px; margin: 0 auto;">
+                Extract pages from PDF or split into multiple documents. Choose your split method and download
+                individual files.
+            </p>
+            <p class="rtl"
+                style="display: none; font-size: var(--font-size-lg); color: var(--color-text-secondary); max-width: 700px; margin: 0 auto;">
+                استخراج صفحات من PDF أو تقسيمها إلى مستندات متعددة. اختر طريقة التقسيم وقم بتنزيل الملفات الفردية.
+            </p>
+        </div>
+
+        <!-- File Upload -->
+        <div class="glass-card text-center">
+            <div id="fileUploadZone"></div>
+        </div>
+
+        <!-- Split Options -->
+        <div id="optionsSection" class="hidden split-options">
+            <h3 style="margin-bottom: var(--spacing-6); text-align: center;">Choose Split Method</h3>
+
+            <div class="option-card" onclick="selectOption('all')">
+                <div class="option-title">📄 Extract All Pages</div>
+                <div class="option-description">Split into individual PDF files, one per page</div>
+            </div>
+
+            <div class="option-card" onclick="selectOption('ranges')">
+                <div class="option-title">📑 Custom Page Ranges</div>
+                <div class="option-description">Specify page ranges to extract (e.g., 1-5, 7-10, 15)</div>
+            </div>
+
+            <div class="option-card" onclick="selectOption('interval')">
+                <div class="option-title">🔢 Split Every N Pages</div>
+                <div class="option-description">Divide PDF into chunks of equal page count</div>
+            </div>
+
+            <!-- Custom inputs based on selection -->
+            <div id="rangesInput" class="hidden ranges-input">
+                <label style="display: block; margin-bottom: var(--spacing-2); font-weight: 600;">
+                    Enter page ranges (comma-separated):
+                </label>
+                <input type="text" class="input" id="rangesField" placeholder="e.g., 1-5, 7-10, 15, 20-25"
+                    style="margin-bottom: var(--spacing-3);" />
+                <p style="color: var(--color-text-tertiary); font-size: var(--font-size-sm);">
+                    💡 You can use single pages (5) or ranges (1-10)
+                </p>
+            </div>
+
+            <div id="intervalInput" class="hidden ranges-input">
+                <label style="display: block; margin-bottom: var(--spacing-2); font-weight: 600;">
+                    Pages per file:
+                </label>
+                <input type="number" class="input" id="intervalField" placeholder="e.g., 5" min="1" value="5"
+                    style="max-width: 200px;" />
+            </div>
+
+            <div style="text-align: center; margin-top: var(--spacing-8);">
+                <button class="btn btn-primary btn-large" onclick="splitPDF()" id="splitBtn">
+                    ✂️ Split PDF
+                </button>
+            </div>
+
+            <div id="progressSection" class="hidden" style="margin-top: var(--spacing-6);"></div>
+        </div>
+    </div>
+
+    <script src="../assets/js/components.js"></script>
+    <script src="../assets/js/pdf-utils.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script>
+        let pdfFile = null;
+        let pdfInfo = null;
+        let selectedOption = null;
+
+        function setupFileUpload() {
+            const uploadZone = Components.createFileUpload({
+                accept: '.pdf',
+                multiple: false,
+                title: 'Drop PDF file here or click to upload',
+                subtitle: 'Supported format: PDF (Max 50MB)',
+                icon: '✂️',
+                onFilesSelected: async (files) => {
+                    pdfFile = files[0];
+                    const pageCount = await PDFUtils.getPageCount(pdfFile);
+                    pdfInfo = { pages: pageCount };
+
+                    document.getElementById('optionsSection').classList.remove('hidden');
+                    Components.showToast(`PDF loaded: ${pageCount} pages`, 'success');
+                }
+            });
+
+            document.getElementById('fileUploadZone').appendChild(uploadZone);
+        }
+
+        function selectOption(option) {
+            selectedOption = option;
+
+            // Update UI
+            document.querySelectorAll('.option-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+
+            // Show/hide custom inputs
+            document.getElementById('rangesInput').classList.toggle('hidden', option !== 'ranges');
+            document.getElementById('intervalInput').classList.toggle('hidden', option !== 'interval');
+        }
+
+        async function splitPDF() {
+            if (!pdfFile || !selectedOption) {
+                Components.showToast('Please select a split method', 'warning');
+                return;
+            }
+
+            const btn = document.getElementById('splitBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<div class="spinner spinner-small"></div> Splitting...';
+
+            const progressSection = document.getElementById('progressSection');
+            progressSection.classList.remove('hidden');
+            progressSection.innerHTML = '<p style="text-align: center;">Processing PDF...</p>';
+
+            try {
+                let ranges = [];
+
+                switch (selectedOption) {
+                    case 'all':
+                        // Create range for each page
+                        for (let i = 1; i <= pdfInfo.pages; i++) {
+                            ranges.push([i, i]);
+                        }
+                        break;
+
+                    case 'ranges':
+                        ranges = parseRanges(document.getElementById('rangesField').value);
+                        break;
+
+                    case 'interval':
+                        const interval = parseInt(document.getElementById('intervalField').value) || 5;
+                        for (let i = 1; i <= pdfInfo.pages; i += interval) {
+                            const end = Math.min(i + interval - 1, pdfInfo.pages);
+                            ranges.push([i, end]);
+                        }
+                        break;
+                }
+
+                if (ranges.length === 0) {
+                    throw new Error('No valid page ranges specified');
+                }
+
+                progressSection.innerHTML = `<p style="text-align: center;">Splitting into ${ranges.length} files...</p>`;
+
+                const splitPdfs = await PDFUtils.splitPDF(pdfFile, ranges);
+
+                // Create ZIP if multiple files
+                if (splitPdfs.length > 1) {
+                    progressSection.innerHTML = '<p style="text-align: center;">Creating ZIP archive...</p>';
+
+                    const zip = new JSZip();
+                    splitPdfs.forEach((pdfBytes, index) => {
+                        const range = ranges[index];
+                        const filename = range[0] === range[1]
+                            ? `page-${range[0]}.pdf`
+                            : `pages-${range[0]}-${range[1]}.pdf`;
+                        zip.file(filename, pdfBytes);
+                    });
+
+                    const zipBlob = await zip.generateAsync({ type: 'blob' });
+                    Components.downloadFile(zipBlob, 'split-pdfs.zip');
+                } else {
+                    // Single file
+                    const blob = new Blob([splitPdfs[0]], { type: 'application/pdf' });
+                    const range = ranges[0];
+                    const filename = range[0] === range[1]
+                        ? `page-${range[0]}.pdf`
+                        : `pages-${range[0]}-${range[1]}.pdf`;
+                    Components.downloadFile(blob, filename);
+                }
+
+                Components.showToast('PDF split successfully!', 'success');
+
+                setTimeout(() => location.reload(), 2000);
+
+            } catch (error) {
+                console.error('Split error:', error);
+                Components.showToast('Failed to split PDF: ' + error.message, 'error');
+                btn.disabled = false;
+                btn.innerHTML = '✂️ Split PDF';
+            }
+        }
+
+        function parseRanges(input) {
+            const ranges = [];
+            const parts = input.split(',').map(s => s.trim()).filter(s => s);
+
+            for (const part of parts) {
+                if (part.includes('-')) {
+                    const [start, end] = part.split('-').map(n => parseInt(n.trim()));
+                    if (start && end && start <= end && start >= 1 && end <= pdfInfo.pages) {
+                        ranges.push([start, end]);
+                    }
+                } else {
+                    const page = parseInt(part);
+                    if (page >= 1 && page <= pdfInfo.pages) {
+                        ranges.push([page, page]);
+                    }
+                }
+            }
+
+            return ranges;
+        }
+
+        document.addEventListener('DOMContentLoaded', setupFileUpload);
+    </script>
+</body>
+
+</html>

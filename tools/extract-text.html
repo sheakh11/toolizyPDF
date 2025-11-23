@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Extract Text from PDF | PDF Tools Pro</title>
+    <link rel="stylesheet" href="../assets/css/main.css">
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📝</text></svg>">
+</head>
+
+<body>
+    <div style="max-width: 900px; margin: 0 auto; padding: var(--spacing-8) var(--spacing-6);">
+        <div style="text-align: center; margin-bottom: var(--spacing-8);">
+            <h1 style="font-size: var(--font-size-4xl);">📝 Extract Text</h1>
+            <p style="font-size: var(--font-size-lg); color: var(--color-text-secondary);">
+                Extract all text content from PDF documents. Download as TXT or copy to clipboard.
+            </p>
+        </div>
+
+        <div class="glass-card text-center">
+            <div id="fileUploadZone"></div>
+        </div>
+
+        <div id="resultSection" class="hidden" style="margin-top: var(--spacing-8);">
+            <div class="glass-card">
+                <div
+                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-4);">
+                    <h3>Extracted Text</h3>
+                    <div style="display: flex; gap: var(--spacing-2);">
+                        <button class="btn btn-small btn-secondary" onclick="copyText()">📋 Copy</button>
+                        <button class="btn btn-small btn-primary" onclick="downloadText()">📥 Download TXT</button>
+                    </div>
+                </div>
+                <textarea id="textOutput" class="textarea" readonly
+                    style="min-height: 400px; font-family: monospace;"></textarea>
+                <p
+                    style="margin-top: var(--spacing-3); color: var(--color-text-tertiary); font-size: var(--font-size-sm);">
+                    Characters: <span id="charCount">0</span> | Words: <span id="wordCount">0</span>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script src="../assets/js/components.js"></script>
+    <script src="../assets/js/pdf-utils.js"></script>
+    <script>
+        let extractedText = '';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const uploadZone = Components.createFileUpload({
+                accept: '.pdf',
+                multiple: false,
+                title: 'Drop PDF file here',
+                subtitle: 'Extract text from any PDF',
+                icon: '📝',
+                onFilesSelected: async (files) => await extractText(files[0])
+            });
+            document.getElementById('fileUploadZone').appendChild(uploadZone);
+        });
+
+        async function extractText(file) {
+            Components.showToast('Extracting text...', 'info');
+
+            try {
+                extractedText = await PDFUtils.extractAllText(file);
+
+                document.getElementById('textOutput').value = extractedText;
+                document.getElementById('resultSection').classList.remove('hidden');
+
+                // Update stats
+                document.getElementById('charCount').textContent = extractedText.length;
+                document.getElementById('wordCount').textContent = extractedText.split(/\s+/).filter(w => w).length;
+
+                Components.showToast('Text extracted successfully!', 'success');
+            } catch (error) {
+                console.error('Error:', error);
+                Components.showToast('Failed to extract text: ' + error.message, 'error');
+            }
+        }
+
+        function copyText() {
+            navigator.clipboard.writeText(extractedText);
+            Components.showToast('Text copied to clipboard!', 'success');
+        }
+
+        function downloadText() {
+            const blob = new Blob([extractedText], { type: 'text/plain' });
+            Components.downloadFile(blob, 'extracted-text.txt');
+        }
+    </script>
+</body>
+
+</html>

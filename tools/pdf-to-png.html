@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF to PNG - Convert PDF to PNG Images | PDF Tools Pro</title>
+    <link rel="stylesheet" href="../assets/css/main.css">
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
+</head>
+
+<body>
+    <div style="max-width: 900px; margin: 0 auto; padding: var(--spacing-8) var(--spacing-6);">
+        <div style="text-align: center; margin-bottom: var(--spacing-8);">
+            <h1 style="font-size: var(--font-size-4xl);">🎨 PDF to PNG</h1>
+            <p style="font-size: var(--font-size-lg); color: var(--color-text-secondary);">
+                Convert PDF pages to high-quality PNG images with transparency support.
+            </p>
+        </div>
+
+        <div class="glass-card text-center">
+            <div id="fileUploadZone"></div>
+        </div>
+
+        <div id="optionsSection" class="hidden" style="margin-top: var(--spacing-8);">
+            <div class="glass-card">
+                <h3>Quality</h3>
+                <select class="input" id="qualitySelect" style="max-width: 200px; margin: var(--spacing-4) auto;">
+                    <option value="2" selected>High (150 DPI)</option>
+                    <option value="3">Very High (300 DPI)</option>
+                </select>
+                <button class="btn btn-primary btn-large" onclick="convert()" id="convertBtn">Convert to PNG</button>
+            </div>
+            <div id="progressSection" class="hidden" style="margin-top: var(--spacing-6);"></div>
+        </div>
+    </div>
+
+    <script src="../assets/js/components.js"></script>
+    <script src="../assets/js/pdf-utils.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script>
+        let pdfFile = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const uploadZone = Components.createFileUpload({
+                accept: '.pdf',
+                title: 'Drop PDF file here',
+                icon: '🎨',
+                onFilesSelected: (files) => {
+                    pdfFile = files[0];
+                    document.getElementById('optionsSection').classList.remove('hidden');
+                    Components.showToast('PDF loaded!', 'success');
+                }
+            });
+            document.getElementById('fileUploadZone').appendChild(uploadZone);
+        });
+
+        async function convert() {
+            const btn = document.getElementById('convertBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<div class="spinner spinner-small"></div> Converting...';
+
+            const progressSection = document.getElementById('progressSection');
+            progressSection.classList.remove('hidden');
+            const progressBar = Components.createProgressBar(0);
+            progressSection.innerHTML = '<p style="text-align: center;">Converting...</p>';
+            progressSection.appendChild(progressBar);
+
+            try {
+                const scale = parseInt(document.getElementById('qualitySelect').value);
+                const images = await PDFUtils.convertAllPagesToImages(pdfFile, 'png', (c, t) => {
+                    Components.updateProgress(progressBar, (c / t) * 100);
+                });
+
+                const zip = new JSZip();
+                images.forEach((blob, i) => zip.file(`page-${i + 1}.png`, blob));
+                const zipBlob = await zip.generateAsync({ type: 'blob' });
+                Components.downloadFile(zipBlob, 'pdf-to-png.zip');
+
+                Components.showToast('Conversion complete!', 'success');
+                setTimeout(() => location.reload(), 2000);
+            } catch (error) {
+                Components.showToast('Error: ' + error.message, 'error');
+                btn.disabled = false;
+                btn.innerHTML = 'Convert to PNG';
+            }
+        }
+    </script>
+</body>
+
+</html>
